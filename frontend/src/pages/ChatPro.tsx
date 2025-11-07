@@ -171,18 +171,57 @@ export default function ChatPro() {
   }, [history, chatMutation.isPending])
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <main className="mx-auto max-w-3xl p-4">
-        <h1 className="text-xl font-semibold mb-2">Chat IA</h1>
-        
-        {budgets.error && <Alert variant="destructive">Error cargando límites</Alert>}
-        {premiumDisabled && (
-          <Alert variant="info">Se superó el límite — el orquestador forzará modo standard y lo explicará</Alert>
-        )}
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/50 to-gray-50">
+      <main className="mx-auto max-w-7xl p-6">
+        {/* Header con pestañas estilo pill */}
+        <div className="flex items-center justify-between mb-4">
+          <nav className="flex gap-2 bg-white rounded-full shadow px-2 py-1">
+            <button className="px-3 py-1.5 text-sm rounded-full bg-gray-900 text-white">Chat</button>
+            <button className="px-3 py-1.5 text-sm rounded-full hover:bg-gray-100">Contacts</button>
+            <button className="px-3 py-1.5 text-sm rounded-full hover:bg-gray-100">Templates</button>
+            <button className="px-3 py-1.5 text-sm rounded-full hover:bg-gray-100">My Projects</button>
+          </nav>
+          <div className="hidden md:flex items-center gap-3">
+            {budgets.error && <Alert variant="destructive">Error cargando límites</Alert>}
+            {premiumDisabled && (
+              <Alert variant="info">Se superó el límite — se forzará standard</Alert>
+            )}
+          </div>
+        </div>
 
-        <div className="bg-white rounded shadow p-4" aria-label="Chat IA Pro">
-          {/* Conversación tipo chat (burbujas) */}
-          <div className="min-h-[40vh] mb-1 flex flex-col space-y-4 pb-28">
+        {/* Layout de 3 columnas */}
+        <div className="grid grid-cols-12 gap-4">
+          {/* Lista de conversaciones */}
+          <aside className="col-span-12 md:col-span-3">
+            <div className="bg-white rounded-xl shadow p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <input className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Buscar" aria-label="Buscar conversaciones" />
+              </div>
+              <div className="space-y-2 max-h-[60vh] overflow-auto pr-1">
+                {history.length === 0 ? (
+                  <div className="text-sm text-gray-500">Aún no hay conversaciones</div>
+                ) : (
+                  history.map((h, i) => (
+                    <button key={i} className="w-full text-left p-2 rounded-lg hover:bg-gray-50 border">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium truncate">{h.message}</span>
+                        <span className="text-xs text-gray-500">{fmtTime(h.timestamp)}</span>
+                      </div>
+                      {h.response && (
+                        <div className="mt-1 text-xs text-gray-600 truncate">{h.response.answer}</div>
+                      )}
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          </aside>
+
+          {/* Área de chat principal */}
+          <section className="col-span-12 md:col-span-6">
+            <div className="bg-white rounded-xl shadow p-4" aria-label="Chat IA Pro">
+            {/* Conversación tipo chat (burbujas) */}
+            <div className="min-h-[40vh] mb-1 flex flex-col space-y-4 pb-28">
             {history.length === 0 ? (
               <div className="flex-1 flex items-center justify-center">
                 <div className="text-center">
@@ -226,101 +265,138 @@ export default function ChatPro() {
               </>
             )}
           </div>
-        </div>
-
-        {/* Barra de entrada fija inferior */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 border-t bg-white/95 backdrop-blur">
-          <div className="mx-auto max-w-3xl p-3">
-            <label className="text-xs text-gray-600">Mensaje</label>
-            <div className="mt-1 flex items-end gap-2">
-              <textarea
-                className="border rounded-lg p-2 w-full min-h-12 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                rows={2}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                onKeyDown={onTextareaKeyDown}
-                aria-label="Mensaje de chat"
-                disabled={controlsDisabled}
-                aria-busy={controlsDisabled}
-              />
-              <div className="flex flex-col gap-2 shrink-0">
-                <button
-                  className="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                  onClick={send}
-                  disabled={controlsDisabled || !message.trim()}
-                  aria-label="Enviar"
-                >{chatMutation.isPending ? 'Enviando…' : 'Enviar'}</button>
-                <button
-                  className="bg-gray-800 text-white px-3 py-2 rounded-lg hover:bg-gray-900 disabled:opacity-50"
-                  onClick={repeat}
-                  disabled={controlsDisabled || !lastPayload}
-                  aria-label="Regenerar"
-                >Regenerar</button>
+              {/* Barra de entrada inferior (limitada al contenedor del chat) */}
+              <div className="sticky bottom-0 z-30">
+                <div className="mx-auto max-w-3xl border-t bg-white/95 backdrop-blur p-3 rounded-t-lg">
+                  <label className="text-xs text-gray-600">Mensaje</label>
+                  <div className="mt-1 flex items-end gap-2">
+                    <textarea
+                      className="border rounded-lg p-2 w-full min-h-12 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      rows={2}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      onKeyDown={onTextareaKeyDown}
+                      aria-label="Mensaje de chat"
+                      disabled={controlsDisabled}
+                      aria-busy={controlsDisabled}
+                    />
+                    <div className="flex flex-col gap-2 shrink-0">
+                      <button
+                        className="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                        onClick={send}
+                        disabled={controlsDisabled || !message.trim()}
+                        aria-label="Enviar"
+                      >{chatMutation.isPending ? 'Enviando…' : 'Enviar'}</button>
+                      <button
+                        className="bg-gray-800 text-white px-3 py-2 rounded-lg hover:bg-gray-900 disabled:opacity-50"
+                        onClick={repeat}
+                        disabled={controlsDisabled || !lastPayload}
+                        aria-label="Regenerar"
+                      >Regenerar</button>
+                    </div>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={clearAll} aria-label="Limpiar">Limpiar</button>
+                    <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={clearHistory} aria-label="Nueva conversación">Nueva conversación</button>
+                    {chatMutation.data?.answer && (
+                      <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={copyAnswer} aria-label="Copiar respuesta">Copiar</button>
+                    )}
+                    {(hints.calendar || hints.drive || hints.crm) && (
+                      <span className="text-xs text-gray-600">Sugerencias rápidas:</span>
+                    )}
+                    {hints.calendar && (
+                      <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={() => navigate('/signals/calendar')} aria-label="Abrir Calendar">Calendar</button>
+                    )}
+                    {hints.drive && (
+                      <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={() => navigate('/signals/drive')} aria-label="Abrir Drive">Drive</button>
+                    )}
+                    {hints.crm && (
+                      <button
+                        className="px-2 py-1 rounded border text-xs hover:bg-gray-50"
+                        onClick={async () => {
+                          const pid = (selectedProjectId || projectIdInput).trim()
+                          if (pid) {
+                            await queryClient.prefetchQuery({ queryKey: ['crm', 'tasks', pid], queryFn: () => listTasks(pid) })
+                            navigate(`/crm/tasks?project=${encodeURIComponent(pid)}`)
+                          } else {
+                            navigate('/crm/tasks')
+                          }
+                        }}
+                        aria-label="Abrir CRM"
+                      >CRM</button>
+                    )}
+                    <details className="ml-auto text-xs">
+                      <summary className="cursor-pointer px-2 py-1 rounded border hover:bg-gray-50">Opciones</summary>
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        {recentProjectIds.length > 0 && (
+                          <select
+                            className="border rounded p-2 w-full"
+                            value={selectedProjectId}
+                            onChange={(e) => setSelectedProjectId(e.target.value)}
+                            disabled={controlsDisabled}
+                          >
+                            <option value="">— seleccionar —</option>
+                            {recentProjectIds.map((pid) => (
+                              <option key={pid} value={pid}>{pid}</option>
+                            ))}
+                          </select>
+                        )}
+                        <input
+                          className="border rounded p-2 w-full"
+                          placeholder="project_id"
+                          value={projectIdInput}
+                          onChange={(e) => setProjectIdInput(e.target.value)}
+                          disabled={controlsDisabled}
+                          aria-label="project_id"
+                        />
+                        <label className="flex items-center gap-2">
+                          <input id="wantPremium" type="checkbox" checked={wantPremium} disabled={controlsDisabled} onChange={(e) => setWantPremium(e.target.checked)} aria-label="Quiero premium" />
+                          <span title={premiumDisabled ? 'Límite superado; se forzará standard' : undefined}>Quiero premium</span>
+                        </label>
+                      </div>
+                    </details>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={clearAll} aria-label="Limpiar">Limpiar</button>
-              <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={clearHistory} aria-label="Nueva conversación">Nueva conversación</button>
-              {chatMutation.data?.answer && (
-                <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={copyAnswer} aria-label="Copiar respuesta">Copiar</button>
-              )}
-              {(hints.calendar || hints.drive || hints.crm) && (
-                <span className="text-xs text-gray-600">Sugerencias rápidas:</span>
-              )}
-              {hints.calendar && (
-                <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={() => navigate('/signals/calendar')} aria-label="Abrir Calendar">Calendar</button>
-              )}
-              {hints.drive && (
-                <button className="px-2 py-1 rounded border text-xs hover:bg-gray-50" onClick={() => navigate('/signals/drive')} aria-label="Abrir Drive">Drive</button>
-              )}
-              {hints.crm && (
-                <button
-                  className="px-2 py-1 rounded border text-xs hover:bg-gray-50"
-                  onClick={async () => {
-                    const pid = (selectedProjectId || projectIdInput).trim()
-                    if (pid) {
-                      await queryClient.prefetchQuery({ queryKey: ['crm', 'tasks', pid], queryFn: () => listTasks(pid) })
-                      navigate(`/crm/tasks?project=${encodeURIComponent(pid)}`)
-                    } else {
-                      navigate('/crm/tasks')
-                    }
-                  }}
-                  aria-label="Abrir CRM"
-                >CRM</button>
-              )}
-              <details className="ml-auto text-xs">
-                <summary className="cursor-pointer px-2 py-1 rounded border hover:bg-gray-50">Opciones</summary>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {recentProjectIds.length > 0 && (
-                    <select
-                      className="border rounded p-2 w-full"
-                      value={selectedProjectId}
-                      onChange={(e) => setSelectedProjectId(e.target.value)}
-                      disabled={controlsDisabled}
-                    >
-                      <option value="">— seleccionar —</option>
-                      {recentProjectIds.map((pid) => (
-                        <option key={pid} value={pid}>{pid}</option>
-                      ))}
-                    </select>
-                  )}
-                  <input
-                    className="border rounded p-2 w-full"
-                    placeholder="project_id"
-                    value={projectIdInput}
-                    onChange={(e) => setProjectIdInput(e.target.value)}
-                    disabled={controlsDisabled}
-                    aria-label="project_id"
-                  />
-                  <label className="flex items-center gap-2">
-                    <input id="wantPremium" type="checkbox" checked={wantPremium} disabled={controlsDisabled} onChange={(e) => setWantPremium(e.target.checked)} aria-label="Quiero premium" />
-                    <span title={premiumDisabled ? 'Límite superado; se forzará standard' : undefined}>Quiero premium</span>
-                  </label>
+          </section>
+          
+
+          {/* Panel de historial lateral */}
+          <aside className="col-span-12 md:col-span-3">
+            <div className="space-y-4">
+              <div className="bg-white rounded-xl shadow p-4">
+                <div className="font-medium mb-2">Historial</div>
+                {history.length === 0 ? (
+                  <p className="text-sm text-gray-600">Aún no hay preguntas.</p>
+                ) : (
+                  <ul className="max-h-80 overflow-auto divide-y">
+                    {history.map((h, i) => (
+                      <li key={i} className="py-2">
+                        <div className="text-sm text-gray-800">{h.message}</div>
+                        {h.timestamp && (
+                          <div className="text-xs text-gray-500 mt-0.5">
+                            {new Date(h.timestamp).toLocaleString()}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-3 flex gap-2">
+                  <button
+                    className="px-2 py-1 rounded border text-xs hover:bg-gray-50"
+                    onClick={clearHistory}
+                    aria-label="Borrar historial"
+                  >
+                    Borrar historial
+                  </button>
                 </div>
-              </details>
+              </div>
             </div>
-          </div>
+          </aside>
         </div>
+        
       </main>
     </div>
   )

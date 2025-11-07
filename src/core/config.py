@@ -40,8 +40,8 @@ class Settings(BaseSettings):
     # AI Configuration
     ai_provider: str = Field(default="openai", description="Proveedor de IA")
     openai_api_key: str = Field(..., description="API Key de OpenAI")
-    ai_cheap_model: str = Field(default="gpt-3.5-turbo", description="Modelo de IA económico")
-    ai_premium_model: str = Field(default="gpt-4", description="Modelo de IA premium")
+    ai_cheap_model: str = Field(default="gpt-4o-mini", description="Modelo de IA económico")
+    ai_premium_model: str = Field(default="gpt-4o", description="Modelo de IA premium")
     ai_max_cost_per_user_day_clp: int = Field(
         default=1000, 
         description="Costo máximo por usuario por día en CLP"

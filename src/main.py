@@ -229,6 +229,7 @@ async def root() -> Dict[str, str]:
 # Routers
 from src.api.routers import auth as auth_router
 from src.api.routers import integrations_google as integrations_google_router
+from src.api.routers import integrations_hubspot as integrations_hubspot_router
 from src.api.routers import signals as signals_router
 from src.api.routers import crm_bridge as crm_bridge_router
 from src.api.routers import ai_chat as ai_chat_router
@@ -238,6 +239,7 @@ from src.api.routers import tasks as tasks_router
 app.include_router(auth_router.router, prefix="/auth", tags=["auth"])
 # Nuevos routers P4
 app.include_router(integrations_google_router.router, tags=["integrations"])  # rutas absolutas
+app.include_router(integrations_hubspot_router.router, tags=["integrations"])  # rutas absolutas
 app.include_router(signals_router.router, tags=["signals"])  # rutas absolutas
 app.include_router(crm_bridge_router.router, tags=["crm"])  # rutas absolutas
 app.include_router(ai_chat_router.router, tags=["ai"])  # rutas absolutas

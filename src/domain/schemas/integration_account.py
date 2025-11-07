@@ -16,7 +16,7 @@ class IntegrationAccountCreate(BaseCreateSchema):
     user_id: int = Field(..., description="ID del usuario")
     provider: str = Field(
         default="google",
-        pattern="^(google|microsoft|slack|trello)$",
+        pattern="^(google|microsoft|slack|trello|hubspot)$",
         description="Proveedor de la integración"
     )
     encrypted_tokens: str = Field(

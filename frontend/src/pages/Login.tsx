@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuthStore } from '../store/auth'
 // Usamos navegación directa al endpoint de auth para evitar CORS/set-cookie vía XHR
 
 export default function Login() {
@@ -10,9 +11,10 @@ export default function Login() {
     const v = localStorage.getItem('mindlytics_remember_me')
     return v === 'true'
   })
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(() => localStorage.getItem('mindlytics_email') || '')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const token = useAuthStore((s) => s.token)
   
 
   const handleGoogleLogin = async () => {
@@ -27,7 +29,25 @@ export default function Login() {
 
   useEffect(() => {
     localStorage.setItem('mindlytics_remember_me', String(remember))
+    if (!remember) {
+      // Si el usuario desactiva “Guardar sesión”, limpiamos el correo almacenado
+      localStorage.removeItem('mindlytics_email')
+    }
   }, [remember])
+
+  useEffect(() => {
+    // Persistimos el correo cuando “Guardar sesión” está activo
+    if (remember) {
+      localStorage.setItem('mindlytics_email', email)
+    }
+  }, [email, remember])
+
+  useEffect(() => {
+    // Si ya hay token (rehidratado), evitamos que el usuario tenga que iniciar sesión de nuevo
+    if (token) {
+      navigate('/dashboard', { replace: true })
+    }
+  }, [token, navigate])
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#001F3F] via-[#1E488F] to-[#00804C]">
